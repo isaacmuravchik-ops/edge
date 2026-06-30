@@ -1,12 +1,16 @@
+from typing import Optional
+
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import distinct
 from sqlalchemy.orm import Session
 
 from backend.analytics.devig import compute_fair_probs
+from backend.analytics.efficiency import get_bias, get_calibration, get_drift_summary, get_margins
 from backend.database import get_db
-from backend.models.tables import Bookmaker, Match, OddsOpenClose
+from backend.models.tables import Bookmaker, League, Match, OddsOpenClose
 
-app = FastAPI(title="EDGE API", version="0.1.0")
+app = FastAPI(title="EDGE API", version="0.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -16,23 +20,44 @@ app.add_middleware(
 )
 
 
+# ── Health ────────────────────────────────────────────────────────────────────
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
 
 
+# ── Reference / filter helpers ────────────────────────────────────────────────
+
+@app.get("/api/leagues")
+def leagues(db: Session = Depends(get_db)):
+    rows = db.query(League).order_by(League.name).all()
+    return [{"code": l.code, "name": l.name, "country": l.country} for l in rows]
+
+
+@app.get("/api/seasons")
+def seasons(db: Session = Depends(get_db)):
+    rows = db.query(distinct(Match.season)).order_by(Match.season).all()
+    return [r[0] for r in rows]
+
+
+@app.get("/api/bookmakers")
+def bookmakers(db: Session = Depends(get_db)):
+    rows = db.query(Bookmaker).order_by(Bookmaker.name).all()
+    return [{"id": b.id, "name": b.name, "kind": b.kind} for b in rows]
+
+
+# ── Phase 1 ───────────────────────────────────────────────────────────────────
+
 @app.get("/api/devig-compare")
 def devig_compare(
     match_id: int,
-    bookmaker_id: int | None = None,
+    bookmaker_id: Optional[int] = None,
     db: Session = Depends(get_db),
 ):
-    """Return multiplicative and Shin de-vigged probabilities for a match.
-
-    Uses closing odds where available, falls back to opening odds.
-    Pass bookmaker_id to limit to one book; omit to get all books.
-    """
-    match = db.query(Match).filter_by(id=match_id).first()
+    """Return multiplicative and Shin de-vigged probabilities for a match."""
+    from backend.models.tables import Match as MatchModel
+    match = db.query(MatchModel).filter_by(id=match_id).first()
     if not match:
         raise HTTPException(status_code=404, detail="Match not found")
 
@@ -51,7 +76,6 @@ def devig_compare(
         a = oc.close_a or oc.open_a
         if not (h and d and a):
             continue
-
         results.append({
             "bookmaker": bk.name,
             "kind": bk.kind,
@@ -60,3 +84,79 @@ def devig_compare(
         })
 
     return {"match_id": match_id, "books": results}
+
+
+# ── Phase 2: FR-5 Calibration ─────────────────────────────────────────────────
+
+@app.get("/api/calibration")
+def calibration(
+    league: Optional[str] = None,
+    method: str = "multiplicative",
+    bookmaker: Optional[str] = None,
+    db: Session = Depends(get_db),
+):
+    """
+    Reliability diagram data: de-vigged fair probs vs. actual outcome rates,
+    binned in 5% buckets. Includes Brier score and log loss.
+
+    GET /api/calibration?league=E0&method=multiplicative
+    GET /api/calibration?method=shin&bookmaker=Pinnacle
+    """
+    if method not in ("multiplicative", "shin"):
+        raise HTTPException(status_code=400, detail="method must be 'multiplicative' or 'shin'")
+    return get_calibration(db, league_code=league, method=method, bookmaker_name=bookmaker)
+
+
+# ── Phase 2: FR-6 Favourite–longshot bias ─────────────────────────────────────
+
+@app.get("/api/bias")
+def bias(
+    league: Optional[str] = None,
+    method: str = "multiplicative",
+    db: Session = Depends(get_db),
+):
+    """
+    Favourite–longshot bias curve: efficiency ratio per 10% implied-prob bucket.
+
+    efficiency_ratio = actual_frequency / mean_fair_prob
+      > 1 → outcome happens more often than implied (underpriced)
+      < 1 → outcome happens less often than implied (overpriced — classic LB bias)
+
+    GET /api/bias?league=E0&method=multiplicative
+    """
+    if method not in ("multiplicative", "shin"):
+        raise HTTPException(status_code=400, detail="method must be 'multiplicative' or 'shin'")
+    return get_bias(db, league_code=league, method=method)
+
+
+# ── Phase 2: FR-7 Margin tracker ─────────────────────────────────────────────
+
+@app.get("/api/margins")
+def margins(
+    league: Optional[str] = None,
+    season: Optional[str] = None,
+    db: Session = Depends(get_db),
+):
+    """
+    Average bookmaker margin per (bookmaker, league, season).
+
+    GET /api/margins?league=E0&season=2324
+    """
+    return get_margins(db, league_code=league, season=season)
+
+
+# ── Phase 2: FR-8 Opening vs. closing drift ──────────────────────────────────
+
+@app.get("/api/drift-summary")
+def drift_summary(
+    league: Optional[str] = None,
+    season: Optional[str] = None,
+    db: Session = Depends(get_db),
+):
+    """
+    Open-to-close drift (total variation distance) per (bookmaker, league, season).
+    Pinnacle typically leads in drift — it moves first as sharp money arrives.
+
+    GET /api/drift-summary?league=E0&season=2324
+    """
+    return get_drift_summary(db, league_code=league, season=season)

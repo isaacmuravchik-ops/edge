@@ -151,17 +151,3 @@ Ranked by impact. The first three are the portfolio screenshots.
 - FR-20: "paper-trading" mode that tracks live CLV of your own logged picks.
 
 ---
-
-## 9. Risks & honest caveats
-
-- **API quota:** the live layer will eat the free tier fast. Scope it tightly (one league, sparse polling near kickoff). The historical layer should carry most of the dashboard.
-- **De-vig is a modeling choice** with no single right answer — show multiple methods rather than asserting one.
-- **Backtested CLV ≠ future edge.** Historical "beating the close" risks lookahead and overfitting. State this plainly in the UI; frame it as research, not a system.
-- **Column gaps** in football-data vary by league/season — load defensively and surface coverage.
-- **Framing:** keep it as a market-efficiency *study*. No "guaranteed profit," no encouragement to bet. This keeps it clean as a portfolio piece and is the honest version anyway.
-
----
-
-## 10. Why this is a strong portfolio piece
-
-It demonstrates, in one repo: a real **data pipeline** (multi-source ETL with messy reconciliation), **quantitative methods** (de-vigging, calibration, backtesting), **custom dataviz** (D3/visx, animation, heatmaps), and a **scheduled live system** — across the finance×tech×sports intersection that is your whole narrative. It's the most quant-flavored thing on the GitHub, and almost nobody has it.

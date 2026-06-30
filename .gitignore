@@ -42,3 +42,7 @@ backend/data/raw/*.csv
 
 # Logs
 *.log
+
+devplan.md
+claude.md
+

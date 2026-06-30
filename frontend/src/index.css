@@ -1,0 +1,281 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Nav ── */
+
+nav {
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 52px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #38bdf8;
+  letter-spacing: 0.05em;
+  margin-right: 1.25rem;
+}
+
+nav a {
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 0.875rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 5px;
+  transition: color 0.12s, background 0.12s;
+}
+
+nav a:hover {
+  color: #e2e8f0;
+  background: #334155;
+}
+
+nav a.active {
+  color: #f1f5f9;
+  background: #0f4c75;
+}
+
+/* ── Filter bar ── */
+
+.filter-bar-wrapper {
+  background: #1e293b;
+  border-bottom: 1px solid #1e3a5f;
+  padding: 0.6rem 1.5rem;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  max-width: 1200px;
+}
+
+.filter-bar label {
+  font-size: 0.78rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.filter-bar select {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.filter-bar select:focus {
+  border-color: #38bdf8;
+}
+
+.filter-bar .method-group {
+  display: flex;
+  gap: 0;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.filter-bar .method-group button {
+  background: #0f172a;
+  border: none;
+  color: #94a3b8;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  border-right: 1px solid #334155;
+}
+
+.filter-bar .method-group button:last-child {
+  border-right: none;
+}
+
+.filter-bar .method-group button:hover {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+.filter-bar .method-group button.active {
+  background: #0284c7;
+  color: #fff;
+}
+
+.filter-divider {
+  width: 1px;
+  height: 20px;
+  background: #334155;
+  margin: 0 0.25rem;
+}
+
+/* ── Main layout ── */
+
+main {
+  padding: 2rem 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ── Page typography ── */
+
+.page-title {
+  font-size: 1.4rem;
+  font-weight: 650;
+  color: #f1f5f9;
+  margin-bottom: 0.35rem;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: #64748b;
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+  max-width: 680px;
+}
+
+/* ── Stat grid ── */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #38bdf8;
+  letter-spacing: -0.02em;
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  color: #64748b;
+  margin-top: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ── Chart card ── */
+
+.chart-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.chart-title {
+  font-size: 0.925rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 1rem;
+}
+
+/* ── Empty / loading states ── */
+
+.empty-state {
+  text-align: center;
+  color: #475569;
+  padding: 3.5rem 2rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* ── Table ── */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th {
+  padding: 0.6rem 0.85rem;
+  text-align: left;
+  color: #64748b;
+  font-weight: 500;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #334155;
+}
+
+td {
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid #1e3a5f;
+  color: #94a3b8;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background: #0f172a;
+}
+
+/* ── Disclaimer ── */
+
+.disclaimer {
+  font-size: 0.75rem;
+  color: #475569;
+  border: 1px solid #1e3a5f;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-top: 1rem;
+  line-height: 1.5;
+}
+
+/* ── Kind badge ── */
+
+.badge {
+  font-size: 0.7rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+.badge-sharp {
+  background: #064e3b;
+  color: #34d399;
+}
+
+.badge-soft {
+  background: #1e3a5f;
+  color: #60a5fa;
+}
