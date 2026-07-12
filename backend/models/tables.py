@@ -113,6 +113,33 @@ class FairProb(Base):
     )
 
 
+class SteamMove(Base):
+    __tablename__ = "steam_moves"
+
+    id = Column(Integer, primary_key=True)
+    match_id = Column(Integer, ForeignKey("matches.id"), nullable=False)
+    bookmaker_id = Column(Integer, ForeignKey("bookmakers.id"), nullable=False)
+    outcome = Column(String(1), nullable=False)  # 'H' | 'D' | 'A'
+    detected_utc = Column(DateTime, nullable=False)  # captured_utc of the later snapshot
+    from_utc = Column(DateTime, nullable=False)      # captured_utc of the earlier snapshot
+    from_odds = Column(Float, nullable=False)
+    to_odds = Column(Float, nullable=False)
+    from_prob = Column(Float, nullable=False)        # implied prob (1/odds) before
+    to_prob = Column(Float, nullable=False)          # implied prob (1/odds) after
+    delta_prob = Column(Float, nullable=False)       # to_prob - from_prob (positive = line shortened)
+    window_seconds = Column(Integer)                 # gap between the two snapshots
+
+    match = relationship("Match")
+    bookmaker = relationship("Bookmaker")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "match_id", "bookmaker_id", "outcome", "detected_utc",
+            name="uq_steam_move",
+        ),
+    )
+
+
 class NameMatchingError(Base):
     __tablename__ = "name_matching_errors"
 

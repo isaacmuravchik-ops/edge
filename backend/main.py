@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 from backend.analytics.backtest import BacktestRule, run_backtest
 from backend.analytics.devig import compute_fair_probs
 from backend.analytics.efficiency import get_bias, get_calibration, get_drift_summary, get_margins
+from backend.analytics.live import get_match_drift, get_snapshot_matches
+from backend.analytics.steam import get_steam_feed
 from backend.database import get_db
 from backend.models.tables import Bookmaker, League, Match, OddsOpenClose
 
@@ -205,3 +207,45 @@ def backtest(req: BacktestRequest, db: Session = Depends(get_db)):
         "equity_curve": result.equity_curve,
         "clv_histogram": result.clv_histogram,
     }
+
+
+# ── Phase 4: FR-13 Drift Tape + FR-14 Steam feed ─────────────────────────────
+
+@app.get("/api/live-matches")
+def live_matches(league: Optional[str] = None, db: Session = Depends(get_db)):
+    """
+    Fixtures that have live intraday snapshots (the poller has captured them).
+    Powers navigation to the Drift Tape.
+
+    GET /api/live-matches?league=E0
+    """
+    return get_snapshot_matches(db, league_code=league)
+
+
+@app.get("/api/match/{match_id}/drift")
+def match_drift(match_id: int, db: Session = Depends(get_db)):
+    """
+    Drift Tape payload: per-(bookmaker, outcome) time series of odds and implied
+    probability from open to kickoff, plus steam-move markers.
+
+    GET /api/match/42/drift
+    """
+    data = get_match_drift(db, match_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Match not found")
+    return data
+
+
+@app.get("/api/steam-feed")
+def steam_feed(
+    league: Optional[str] = None,
+    limit: int = 50,
+    db: Session = Depends(get_db),
+):
+    """
+    Ranked feed of fixtures with recent sharp line moves. Sharp-book involvement
+    ranks first, then the biggest single implied-prob jump, then recency.
+
+    GET /api/steam-feed?league=E0&limit=25
+    """
+    return get_steam_feed(db, league_code=league, limit=limit)

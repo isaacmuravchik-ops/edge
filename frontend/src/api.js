@@ -27,3 +27,8 @@ export const fetchBias = (params) => get('/api/bias', params);
 export const fetchMargins = (params) => get('/api/margins', params);
 export const fetchDrift = (params) => get('/api/drift-summary', params);
 export const runBacktest = (rule) => post('/api/backtest', rule);
+
+// Phase 4 — live drift-capture layer
+export const fetchLiveMatches = (params) => get('/api/live-matches', params);
+export const fetchMatchDrift = (matchId) => get(`/api/match/${matchId}/drift`);
+export const fetchSteamFeed = (params) => get('/api/steam-feed', params);
