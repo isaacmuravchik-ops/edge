@@ -261,6 +261,85 @@ tr:hover td {
   line-height: 1.5;
 }
 
+/* ── Rule builder (CLV / backtest) ── */
+
+.rule-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.rule-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rule-field label {
+  font-size: 0.72rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rule-field select {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.rule-field select:focus {
+  border-color: #38bdf8;
+}
+
+.rule-field input[type='range'] {
+  width: 160px;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.rule-field .method-group {
+  display: flex;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.rule-field .method-group button {
+  background: #0f172a;
+  border: none;
+  border-right: 1px solid #334155;
+  color: #94a3b8;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.rule-field .method-group button:last-child { border-right: none; }
+.rule-field .method-group button.active { background: #0284c7; color: #fff; }
+
+.run-btn {
+  background: #0f4c75;
+  border: 1px solid #38bdf8;
+  color: #f1f5f9;
+  padding: 0.45rem 1.1rem;
+  border-radius: 5px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.run-btn:hover:not(:disabled) { background: #0284c7; }
+.run-btn:disabled { opacity: 0.6; cursor: default; }
+
 /* ── Kind badge ── */
 
 .badge {

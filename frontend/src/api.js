@@ -8,7 +8,22 @@ async function get(path, params = {}) {
   return res.json();
 }
 
+async function post(path, body) {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let detail = `${res.status} ${res.statusText}`;
+    try { detail = (await res.json()).detail || detail; } catch { /* ignore */ }
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
 export const fetchCalibration = (params) => get('/api/calibration', params);
 export const fetchBias = (params) => get('/api/bias', params);
 export const fetchMargins = (params) => get('/api/margins', params);
 export const fetchDrift = (params) => get('/api/drift-summary', params);
+export const runBacktest = (rule) => post('/api/backtest', rule);

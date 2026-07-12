@@ -2,9 +2,11 @@ from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 from sqlalchemy import distinct
 from sqlalchemy.orm import Session
 
+from backend.analytics.backtest import BacktestRule, run_backtest
 from backend.analytics.devig import compute_fair_probs
 from backend.analytics.efficiency import get_bias, get_calibration, get_drift_summary, get_margins
 from backend.database import get_db
@@ -160,3 +162,46 @@ def drift_summary(
     GET /api/drift-summary?league=E0&season=2324
     """
     return get_drift_summary(db, league_code=league, season=season)
+
+
+# ── Phase 3: FR-9/10/11 CLV + backtest ────────────────────────────────────────
+
+class BacktestRequest(BaseModel):
+    """Rule definition for POST /api/backtest. Mirrors BacktestRule defaults."""
+
+    book: str = "Bet365"
+    side: str = Field("any", pattern="^(H|D|A|any)$")
+    ev_threshold: float = 0.02
+    reference_book: str = "Pinnacle"
+    devig_method: str = Field("multiplicative", pattern="^(multiplicative|shin)$")
+    league: Optional[str] = None
+    season: Optional[str] = None
+    sizing: str = Field("flat", pattern="^(flat|kelly)$")
+    stake: float = Field(1.0, gt=0)
+    kelly_fraction: float = Field(0.25, gt=0, le=1)
+    starting_bankroll: float = Field(100.0, gt=0)
+
+
+@app.post("/api/backtest")
+def backtest(req: BacktestRequest, db: Session = Depends(get_db)):
+    """
+    Run a betting rule against historical open/close odds and score closing-line
+    value. Returns summary stats (ROI, hit rate, CLV, max drawdown), per-bet
+    detail, the equity curve, and a CLV histogram.
+
+    POST /api/backtest
+      { "book": "Bet365", "side": "H", "ev_threshold": 0.03,
+        "devig_method": "shin", "league": "E0" }
+    """
+    rule = BacktestRule(**req.model_dump())
+    try:
+        result = run_backtest(db, rule)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {
+        "rule": result.rule,
+        "summary": result.summary,
+        "bets": result.bets,
+        "equity_curve": result.equity_curve,
+        "clv_histogram": result.clv_histogram,
+    }
